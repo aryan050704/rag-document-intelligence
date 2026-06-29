@@ -1,33 +1,31 @@
 # RAG Document Intelligence
 
-A fully local Retrieval-Augmented Generation (RAG) system. Upload PDFs, TXT, DOCX, or Markdown files and query them semantically using FAISS vector search and sentence-transformers — no API key required.
+A local RAG (Retrieval-Augmented Generation) tool — upload a PDF/DOCX/TXT/Markdown file and ask questions about it. Runs fully offline with extractive answers; optionally hooks into Ollama or OpenAI for generative answers.
 
-## Architecture
+## How it works
 
 ```
-Documents → Ingestion → Chunking → Embeddings (sentence-transformers)
-                                        ↓
-                                  FAISS Index
-                                        ↓
-Query → Embed Query → Similarity Search → Top-K Chunks → Answer
+Documents -> chunking -> embeddings (sentence-transformers) -> FAISS index
+                                                                    |
+Query -> embed query -> similarity search -> top-k chunks -> answer
 ```
 
 ## Features
-- **Multi-format ingestion**: PDF (PyMuPDF), DOCX, TXT, Markdown
-- **Semantic chunking** with configurable size and overlap
-- **FAISS IndexFlatIP** — cosine similarity search over normalized embeddings
-- **Three answer modes**: extractive (no API), Ollama (local LLM), OpenAI
-- **Persistent index**: save/load FAISS index to disk
-- **Streamlit chat UI** with source attribution
+- Handles PDF (via PyMuPDF), DOCX, TXT, Markdown
+- Chunking with configurable size/overlap
+- FAISS IndexFlatIP for cosine similarity search
+- Three answer modes: extractive (no API key needed), Ollama, OpenAI
+- Saves/loads the FAISS index to disk so you don't re-embed every run
+- Streamlit chat UI that shows which chunks an answer came from
 
-## Run Locally
+## Running it
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Use as a Library
+## Using it as a library
 
 ```python
 from rag.ingestion import load_file
@@ -42,12 +40,17 @@ result = extractive_answer("What are the key findings?", store, top_k=5)
 print(result["answer"])
 ```
 
-## With Ollama (local LLM)
+## With Ollama
 
 ```bash
 ollama pull llama3
-# then select "Ollama" in the sidebar
+# then pick "Ollama" in the sidebar
 ```
 
-## Tech Stack
-`Python` `FAISS` `sentence-transformers` `PyMuPDF` `Streamlit` `NumPy`
+## Stack
+Python, FAISS, sentence-transformers, PyMuPDF, Streamlit, NumPy
+
+## Notes / things I'd improve
+- Extractive mode is fast but pretty literal — it just returns the closest chunks, no real synthesis
+- Chunking is fixed-size, not semantic — splitting on headings/paragraphs would probably retrieve better
+- No re-ranking step after the initial FAISS search
